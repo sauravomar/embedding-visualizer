@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedding visualizer</title>
+<meta name="description" content="Type text and watch it become tokens, IDs and vectors, all in your browser.">
+<meta name="claude:search" content="An interactive embedding and token visualizer. Type any text to see it split into coloured GPT-2 tokens with IDs, step through the byte merges, view each word's vector as a coloured strip, see words on a 2D meaning map, and compare two sentences. Similar to a tokenizer playground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="band field">
+  <h1>Watch text become numbers</h1>
+  <div class="split">
+    <div>
+      <label for="text">Your text</label>
+      <textarea id="text" rows="5" spellcheck="false">The cat drinks milk while the dog sleeps by the river bank.</textarea>
+      <div class="buttons" id="examples"></div>
+    </div>
+    <div>
+      <div class="row">
+        <p class="count" id="count">Loading the vocabulary…</p>
+        <div class="buttons" role="group" aria-label="Token display">
+          <button id="show-text" aria-pressed="true">Text</button>
+          <button id="show-ids" aria-pressed="false">IDs</button>
+        </div>
+      </div>
+      <div id="tokens" class="tokens" aria-label="Tokens"></div>
+      <p class="hint">Select a token to see how it was built.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <h2>From letters to tokens</h2>
+  <p id="merge-intro"></p>
+  <ol id="merges" class="merges"></ol>
+</section>
+
+<section class="band tint">
+  <h2>From words to vectors</h2>
+  <p>Each word looks up its own row of 100 numbers. Similar words have similar stripes.</p>
+  <div class="scale" aria-hidden="true"><span>Negative</span><i></i><span>Positive</span></div>
+  <div id="strips"></div>
+  <p class="hint" id="cell" aria-live="polite">Point at a stripe to read its number.</p>
+  <p class="hint" id="missing"></p>
+</section>
+
+<section class="band">
+  <h2>Words with related meanings sit together</h2>
+  <p>Your words are the large dots. The small ones are their nearest neighbours in the table. Squeezing 100 numbers into 2 loses detail, so trust the scores over the exact positions.</p>
+  <div class="map">
+    <svg id="map" role="img" aria-label="Map of word meanings"></svg>
+    <div>
+      <label for="focus">Closest words to</label>
+      <select id="focus"></select>
+      <div id="near"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint">
+  <h2>Compare two texts</h2>
+  <div class="split">
+    <div>
+      <label for="a">First text</label>
+      <textarea id="a" rows="2" spellcheck="false">How do I reset my password?</textarea>
+      <label for="b">Second text</label>
+      <textarea id="b" rows="2" spellcheck="false">I can't log in to my account</textarea>
+      <div class="buttons" id="pairs"></div>
+    </div>
+    <div>
+      <p class="score"><strong id="score"></strong> <span id="verdict"></span></p>
+      <div class="scroll"><table id="grid"></table></div>
+      <p class="hint" id="used"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <p>Tokens use the real GPT-2 vocabulary. Word vectors are a separate table, taken from spaCy's <code>en_core_web_md</code> and shrunk from 300 numbers to 100. They are fixed, so “bank” has one vector in every sentence. Modern embedding models build a vector from each token and its context instead.</p>
+  <p>Everything runs in your browser. Nothing you type is sent anywhere.</p>
+</footer>
+
+<script src="core.js"></script>
+<script src="data/merges.js"></script>
+<script src="data/vectors.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
